@@ -12,6 +12,10 @@ app.get("/", (req, res) => {
   res.json({ message: "Bechedaw API is running" });
 });
 
+app.get("/api/health", (req, res) => {
+  res.json({ success: true, status: "ok" });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
