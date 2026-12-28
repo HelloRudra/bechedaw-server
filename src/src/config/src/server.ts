@@ -33,6 +33,14 @@ app.get("/api/health", async (req, res) => {
   });
 });
 
+app.get("/api/test-insert", async (req, res) => {
+  const result = await getDb().collection("test").insertOne({
+    message: "Hello from Bechedaw",
+    createdAt: new Date(),
+  });
+  res.json({ success: true, insertedId: result.insertedId });
+});
+
 // Basic error handler: sends JSON instead of an ugly HTML error page
 app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error(err);
