@@ -3,6 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import { connectDB, getDb } from "./config/db.js";
 import routes from "./routes/index.js";
+import { ZodError } from "zod";
+import { ApiError } from "./utils/ApiError.js";
 
 const app = express();
 
@@ -48,8 +50,18 @@ app.use((req, res) => {
   res.status(404).json({ success: false, message: "Route not found" });
 });
 
-// Basic error handler
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+// Central error handler: always sends clean JSON
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: err.issues.map((i) => ({ field: i.path.join("."), message: i.message })),
+    });
+  }
+  if (err instanceof ApiError) {
+    return res.status(err.status).json({ success: false, message: err.message });
+  }
   console.error(err);
   res.status(500).json({ success: false, message: "Internal server error" });
 });
