@@ -29,12 +29,14 @@ export async function verifyJWT(req: Request, res: Response, next: NextFunction)
       audience: baseUrl,
     });
 
-    const userId = String(payload.sub ?? payload.id ?? "");
-    const idFilters = ObjectId.isValid(userId)
-      ? [{ _id: new ObjectId(userId) }, { _id: userId }]
-      : [{ _id: userId }];
+const userId = String(payload.sub ?? payload.id ?? "");
+if (!/^[a-f\d]{24}$/i.test(userId)) {
+  return res.status(401).json({ success: false, message: "Invalid token subject" });
+}
 
-    const user = await getDb().collection("users").findOne({ $or: idFilters });
+const user = await getDb()
+  .collection("users")
+  .findOne({ _id: new ObjectId(userId) });
 
     if (!user) {
       return res.status(401).json({ success: false, message: "User not found" });

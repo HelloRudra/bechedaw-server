@@ -2,10 +2,18 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import { connectDB, getDb } from "./config/db.js";
+import routes from "./routes/index.js";
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 app.use(express.json());
 
 // Make sure the database is connected before handling any request
@@ -31,6 +39,9 @@ app.get("/api/health", async (req, res) => {
     collections: collections.length,
   });
 });
+
+// All feature routes live here (must be BEFORE the 404 handler)
+app.use("/api", routes);
 
 // Unknown routes return JSON instead of an HTML error page
 app.use((req, res) => {
