@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verifyJWT, requireRole, requireApprovedSeller } from "../middleware/auth.js";
 import categoryRoutes from "../modules/categories/category.routes.js";
+import listingRoutes from "../modules/listings/listing.routes.js";
 
 const router = Router();
 
@@ -22,5 +23,6 @@ router.get("/seller/ping", verifyJWT, requireApprovedSeller, (req, res) => {
 
 // Feature modules
 router.use("/categories", categoryRoutes);
+router.use("/listings", listingRoutes);
 
 export default router;
