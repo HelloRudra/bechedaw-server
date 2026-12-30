@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { verifyJWT, requireRole, requireApprovedSeller } from "../middleware/auth.js";
+import categoryRoutes from "../modules/categories/category.routes.js";
 
 const router = Router();
 
@@ -18,5 +19,8 @@ router.get("/admin/ping", verifyJWT, requireRole("admin"), (req, res) => {
 router.get("/seller/ping", verifyJWT, requireApprovedSeller, (req, res) => {
   res.json({ success: true, message: "Hello approved seller" });
 });
+
+// Feature modules
+router.use("/categories", categoryRoutes);
 
 export default router;
