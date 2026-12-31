@@ -4,6 +4,7 @@ import { getDb } from "../../config/db.js";
 import { getStripe, currency, toMinorUnits, MAX_ONLINE_PRICE } from "../../config/stripe.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { toObjectId } from "../../utils/objectId.js";
+import { asUpdate } from "../../utils/mongoUpdate.js";
 import type { AuthUser } from "../../types/express.js";
 import { notify } from "../notifications/notification.service.js";
 
@@ -202,24 +203,34 @@ export async function confirmSession(sessionId: string): Promise<{ orderId: stri
 
   await orders().updateOne(
     { _id: orderId },
-    {
+    asUpdate({
       $set: { paymentStatus: "paid", status: "confirmed", paidAt, updatedAt: paidAt },
       $push: { timeline: { status: "confirmed", at: paidAt, note: "Payment received" } },
-    }
+    })
   );
 
   // Other buyers who had not paid yet can no longer buy this item
   await orders().updateMany(
     { listingId: order.listingId, _id: { $ne: orderId }, status: "pending", paymentStatus: "unpaid" },
-    {
+    asUpdate({
       $set: { status: "cancelled", updatedAt: paidAt },
       $push: { timeline: { status: "cancelled", at: paidAt, note: "The item was sold to another buyer" } },
-    }
+    })
   );
 
   const title = order.listing?.title ?? "your item";
-  await notify(order.buyerId, "payment_success", `Payment received for "${title}". The seller will ship it soon.`, `/orders/${orderId}`);
-  await notify(order.sellerId, "order_placed", `New paid order for "${title}". Please ship it to the buyer.`, "/dashboard/seller/sales");
+  await notify(
+    order.buyerId,
+    "payment_success",
+    `Payment received for "${title}". The seller will ship it soon.`,
+    `/orders/${orderId}`
+  );
+  await notify(
+    order.sellerId,
+    "order_placed",
+    `New paid order for "${title}". Please ship it to the buyer.`,
+    "/dashboard/seller/sales"
+  );
 
   return result("paid");
 }
@@ -249,10 +260,10 @@ async function refundAndClose(payment: WithId<Document>, intentId: string | unde
 
   await orders().updateOne(
     { _id: payment.orderId, status: "pending", paymentStatus: "unpaid" },
-    {
+    asUpdate({
       $set: { status: "cancelled", updatedAt: now },
       $push: { timeline: { status: "cancelled", at: now, note: reason } },
-    }
+    })
   );
 
   await notify(payment.buyerId, "payment_refunded", reason, `/orders/${payment.orderId}`);
