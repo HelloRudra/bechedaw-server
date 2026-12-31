@@ -2,12 +2,25 @@ import "dotenv/config";
 import { connectDB } from "../config/db.js";
 
 const db = await connectDB();
-const l = db.collection("listings");
 
-await l.createIndex({ status: 1, isDeleted: 1, createdAt: -1 });
-await l.createIndex({ status: 1, categoryId: 1, price: 1 });
-await l.createIndex({ sellerId: 1, createdAt: -1 });
-await l.createIndex({ views: -1 });
+const listings = db.collection("listings");
+await listings.createIndex({ status: 1, isDeleted: 1, createdAt: -1 });
+await listings.createIndex({ status: 1, categoryId: 1, price: 1 });
+await listings.createIndex({ sellerId: 1, createdAt: -1 });
+await listings.createIndex({ views: -1 });
 
-console.log("Listing indexes ready");
+const orders = db.collection("orders");
+await orders.createIndex({ buyerId: 1, createdAt: -1 });
+await orders.createIndex({ sellerId: 1, createdAt: -1 });
+await orders.createIndex({ listingId: 1, status: 1 });
+
+const payments = db.collection("payments");
+await payments.createIndex({ transactionId: 1 }, { unique: true });
+await payments.createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true });
+// The database itself refuses a second PAID payment for the same order
+await payments.createIndex({ orderId: 1 }, { unique: true, partialFilterExpression: { status: "paid" } });
+
+await db.collection("notifications").createIndex({ userId: 1, createdAt: -1 });
+
+console.log("Indexes ready");
 process.exit(0);

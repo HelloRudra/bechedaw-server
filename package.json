@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "seed:categories": "tsx src/scripts/seedCategories.ts",
     "seed:listings": "tsx src/scripts/seedListings.ts",
-    "db:indexes": "tsx src/scripts/indexes.ts"
+    "db:indexes": "tsx src/scripts/indexes.ts",
+    "stripe:check": "tsx src/scripts/stripeCheck.ts"
   },
   "keywords": [],
   "author": "",
