@@ -17,9 +17,14 @@ await orders.createIndex({ listingId: 1, status: 1 });
 const payments = db.collection("payments");
 await payments.createIndex({ transactionId: 1 }, { unique: true });
 await payments.createIndex({ stripeSessionId: 1 }, { unique: true, sparse: true });
-// The database itself refuses a second PAID payment for the same order
 await payments.createIndex({ orderId: 1 }, { unique: true, partialFilterExpression: { status: "paid" } });
 
+// One open seller application per user
+await db.collection("sellerApplications").createIndex(
+  { userId: 1 },
+  { unique: true, partialFilterExpression: { status: "pending" } }
+);
+await db.collection("users").createIndex({ role: 1, createdAt: -1 });
 await db.collection("notifications").createIndex({ userId: 1, createdAt: -1 });
 
 console.log("Indexes ready");
