@@ -7,6 +7,8 @@ import paymentRoutes from "../modules/payments/payment.routes.js";
 import sellerRoutes from "../modules/sellers/seller.routes.js";
 import adminRoutes from "../modules/admin/admin.routes.js";
 import reviewRoutes from "../modules/reviews/review.routes.js";
+import analyticsRoutes from "../modules/analytics/analytics.routes.js";
+import wishlistRoutes from "../modules/wishlist/wishlist.routes.js";
 
 const router = Router();
 
@@ -23,5 +25,7 @@ router.use("/payments", paymentRoutes);
 router.use("/seller-applications", sellerRoutes);
 router.use("/admin", adminRoutes);
 router.use("/reviews", reviewRoutes);
+router.use("/analytics", analyticsRoutes);
+router.use("/wishlist", wishlistRoutes);
 
 export default router;

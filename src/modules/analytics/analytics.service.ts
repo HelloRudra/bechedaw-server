@@ -17,11 +17,13 @@ function lastMonths(n: number) {
 const monthOf = (field: string) => ({ $dateToString: { format: "%Y-%m", date: field } });
 
 // Months with no data still appear in the chart, with zeros
-function fillMonths(keys: string[], rows: Document[], fields: string[]) {
+function fillMonths<F extends string>(keys: string[], rows: Document[], fields: readonly F[]) {
   const byMonth = new Map(rows.map((r) => [String(r._id), r]));
   return keys.map((month) => {
     const row = byMonth.get(month);
-    return { month, ...Object.fromEntries(fields.map((f) => [f, (row?.[f] as number) ?? 0])) };
+    const values = {} as Record<F, number>;
+    for (const f of fields) values[f] = (row?.[f] as number) ?? 0;
+    return { month, ...values };
   });
 }
 
@@ -272,7 +274,12 @@ export async function adminStats() {
     totalOrders: totals[0]?.orders ?? 0,
     totalRevenue: totals[0]?.revenue ?? 0,
     pendingApplications: pendingApps,
-    monthly: months.map((month, i) => ({ ...ordersByMonth[i], listings: listingsByMonth[i].listings })),
+    monthly: months.map((month, i) => ({
+      month,
+      orders: ordersByMonth[i].orders,
+      revenue: ordersByMonth[i].revenue,
+      listings: listingsByMonth[i].listings,
+    })),
     popularCategories: categories,
     topSellers,
     applicationTrend: months.map((month) => ({
